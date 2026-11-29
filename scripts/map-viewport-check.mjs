@@ -56,3 +56,10 @@ assert.equal(mapLayoutKey(map), mapLayoutKey(structuredClone(map)), 'Equivalent 
 assert.notEqual(mapLayoutKey(map), mapLayoutKey({...map, blocked: [...(map.blocked ?? []), {x:2,y:2}]}), 'Changed collision layout must invalidate the view.');
 assert.notEqual(mapLayoutKey(map), mapLayoutKey({...map, id:'other'}), 'Entering another region must rebuild the view.');
 assert.ok(source.includes('new WeakMap()'), 'Map views must be scoped to their containers.');
+
+import { cameraOffset, interpolatePosition } from '../src/ui/world-scene.js';
+assert.equal(cameraOffset(0,20,320),0);
+assert.equal(cameraOffset(19,20,320),480);
+assert.equal(cameraOffset(5,5,320),0);
+assert.deepEqual(interpolatePosition({x:1,y:2},{x:2,y:2},0.5),{x:1.5,y:2});
+assert.deepEqual(interpolatePosition({x:1,y:2},{x:1,y:3},2),{x:1,y:3});
