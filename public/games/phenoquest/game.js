@@ -284,7 +284,8 @@ function renderActiveCombat(log = '', resolving = false) {
     container: combatPanel,
     player: activeCombat.player,
     opponent: activeCombat.opponent,
-    actions: resolving ? [] : activeCombat.actions,
+    actions: activeCombat.actions,
+    resolving,
     log,
     onAction: handleCombatAction
   });
