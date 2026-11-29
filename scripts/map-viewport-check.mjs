@@ -57,9 +57,14 @@ assert.notEqual(mapLayoutKey(map), mapLayoutKey({...map, blocked: [...(map.block
 assert.notEqual(mapLayoutKey(map), mapLayoutKey({...map, id:'other'}), 'Entering another region must rebuild the view.');
 assert.ok(source.includes('new WeakMap()'), 'Map views must be scoped to their containers.');
 
-import { cameraOffset, interpolatePosition } from '../src/ui/world-scene.js';
+import { cameraOffset, interpolatePosition, viewportDimensions } from '../src/ui/world-scene.js';
 assert.equal(cameraOffset(0,20,320),0);
 assert.equal(cameraOffset(19,20,320),480);
 assert.equal(cameraOffset(5,5,320),0);
 assert.deepEqual(interpolatePosition({x:1,y:2},{x:2,y:2},0.5),{x:1.5,y:2});
 assert.deepEqual(interpolatePosition({x:1,y:2},{x:1,y:3},2),{x:1,y:3});
+
+assert.deepEqual(viewportDimensions(800,480,320),{width:320,height:230});
+assert.deepEqual(viewportDimensions(160,120,800),{width:160,height:115});
+assert.deepEqual(viewportDimensions(1000,1000,900),{width:720,height:518});
+assert.deepEqual(viewportDimensions(800,480,280),{width:280,height:202});
