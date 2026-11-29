@@ -1,4 +1,4 @@
-import { vigorPercent } from '../src/ui/combat-ui.js';
+import { vigorPercent, vigorLoss } from '../src/ui/combat-ui.js';
 import { createCombatant, resolveAbility } from '../src/engine/battle.js';
 import { chooseEnemyAction } from '../src/engine/combat-ai.js';
 import { applyDialogueEffects, createDialogueSession, getCurrentDialogueLine, selectDialogueChoice } from '../src/engine/dialogue-runner.js';
@@ -179,3 +179,8 @@ assert(vigorPercent({vigor: -5, maxVigor: 20}) === 0, 'Battle HUD clamps deplete
 assert(vigorPercent({vigor: 30, maxVigor: 20}) === 100, 'Battle HUD clamps overfilled vigor.');
 assert(vigorPercent({vigor: 5, maxVigor: 0}) === 0, 'Battle HUD handles invalid maximum.');
 assert(vigorPercent({vigor: NaN, maxVigor: 20}) === 0, 'Battle HUD handles invalid vigor.');
+
+assert(vigorLoss({unitId:'a',vigor:20},{unitId:'a',vigor:12}) === 8, 'Damage feedback reflects actual vigor loss.');
+assert(vigorLoss({unitId:'a',vigor:12},{unitId:'a',vigor:20}) === 0, 'Recovery must not appear as damage.');
+assert(vigorLoss({unitId:'a',vigor:20},{unitId:'b',vigor:12}) === 0, 'New combatants must not inherit old damage.');
+assert(vigorLoss(null,{unitId:'a',vigor:12}) === 0, 'First encounter has no previous damage.');
