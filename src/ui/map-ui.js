@@ -52,51 +52,75 @@ function keepPlayerVisible(grid) {
   else recenter();
 }
 
+const mapViews = new WeakMap();
+
+export function mapLayoutKey(map) {
+  return JSON.stringify([map.id, map.width, map.height, map.npcs ?? [], map.objects ?? [], map.blocked ?? [], map.transitions ?? []]);
+}
+
 export function renderMapGrid({ container, map, player }) {
   if (!container || !map) return;
 
-  container.innerHTML = '';
+  const key = mapLayoutKey(map);
+  let view = mapViews.get(container);
+  if (!view || view.key !== key || view.grid.parentNode !== container) {
+    const grid = document.createElement('div');
+    grid.className = 'map-grid';
+    grid.style.setProperty('--map-width', map.width);
+    const tiles = new Map();
 
-  const grid = document.createElement('div');
-  grid.className = 'map-grid';
-  grid.style.setProperty('--map-width', map.width);
-
-  for (let y = 0; y < map.height; y += 1) {
-    for (let x = 0; x < map.width; x += 1) {
-      const tile = document.createElement('div');
-      tile.className = 'map-tile';
-      tile.dataset.x = x;
-      tile.dataset.y = y;
-
-      const npc = findNpcAt(map, x, y);
-      const object = findObjectAt(map, x, y);
-
-      if (npc) {
-        tile.classList.add('npc-tile');
-        tile.title = npc.id;
-        tile.textContent = '●';
+    for (let y = 0; y < map.height; y += 1) {
+      for (let x = 0; x < map.width; x += 1) {
+        const tile = document.createElement('div');
+        tile.className = 'map-tile';
+        tile.dataset.x = x;
+        tile.dataset.y = y;
+        const npc = findNpcAt(map, x, y);
+        const object = findObjectAt(map, x, y);
+        const exit = (map.transitions ?? []).find(t => t.x === x && t.y === y);
+        if (npc) {
+          tile.classList.add('npc-tile');
+          tile.title = npc.id;
+          tile.textContent = '●';
+        }
+        if (object) {
+          tile.classList.add('object-tile');
+          tile.title = object.id;
+          tile.textContent = '■';
+        }
+        if (exit) {
+          tile.classList.add('transition-tile');
+          if (!tile.title) tile.title = exit.targetMap;
+          if (!tile.textContent) tile.textContent = '↗';
+        }
+        if (map.blocked?.some(blocked => blocked.x === x && blocked.y === y)) {
+          tile.classList.add('blocked-tile');
+        }
+        tiles.set(x + ',' + y, { tile, symbol: tile.textContent });
+        grid.appendChild(tile);
       }
-
-      if (object) {
-        tile.classList.add('object-tile');
-        tile.title = object.id;
-        tile.textContent = '■';
-      }
-
-      if (player?.position?.x === x && player?.position?.y === y) {
-        tile.classList.add('player-tile');
-        tile.textContent = '◆';
-      }
-
-      if (map.blocked?.some((blocked) => blocked.x === x && blocked.y === y)) {
-        tile.classList.add('blocked-tile');
-      }
-
-      grid.appendChild(tile);
     }
+
+    container.replaceChildren(grid);
+    view = { key, grid, tiles, playerKey: null };
+    mapViews.set(container, view);
   }
 
-  container.appendChild(grid);
+  const grid = view.grid;
+  const nextKey = player?.position ? player.position.x + ',' + player.position.y : null;
+  if (view.playerKey !== nextKey) {
+    const previous = view.tiles.get(view.playerKey);
+    if (previous) {
+      previous.tile.classList.remove('player-tile');
+      previous.tile.textContent = previous.symbol;
+    }
+    const current = view.tiles.get(nextKey);
+    if (current) {
+      current.tile.classList.add('player-tile');
+      current.tile.textContent = '◆';
+    }
+    view.playerKey = nextKey;
+  }
   keepPlayerVisible(grid);
 }
 
