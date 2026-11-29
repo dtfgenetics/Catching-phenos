@@ -13,6 +13,18 @@ export function interpolatePosition(from, to, progress) {
   return { x: from.x + (to.x - from.x) * ease, y: from.y + (to.y - from.y) * ease };
 }
 
+export function viewportDimensions(worldWidth, worldHeight, containerWidth) {
+  const width = Math.min(worldWidth, Math.max(1, Math.min(720, Math.floor(containerWidth) || 320)));
+  return { width, height: Math.min(worldHeight, Math.max(1, Math.round(width * 0.72))) };
+}
+
+function disposeView(view) {
+  if (!view) return;
+  if (view.frame != null) globalThis.cancelAnimationFrame?.(view.frame);
+  view.observer?.disconnect();
+  view.frame = null;
+}
+
 function drawPerson(ctx, x, y, color, facing = 'down', stride = 0) {
   ctx.save();
   ctx.translate(x * TILE + TILE / 2, y * TILE + TILE / 2);
@@ -69,7 +81,7 @@ export function renderWorldScene({ container, map, player, layoutKey }) {
   if (!container || !map || !player?.position || !Number.isInteger(map.width) || !Number.isInteger(map.height) || map.width < 1 || map.height < 1 || map.width > 100 || map.height > 100) return false;
   let view = views.get(container);
   if (!view || view.key !== layoutKey || view.canvas.parentNode !== container) {
-    if (view?.frame != null) globalThis.cancelAnimationFrame?.(view.frame);
+    disposeView(view);
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
     const terrain = document.createElement('canvas');
@@ -83,17 +95,33 @@ export function renderWorldScene({ container, map, player, layoutKey }) {
     container.replaceChildren(canvas);
     view = { key: layoutKey, canvas, ctx, terrain, position: {...player.position}, target: {...player.position}, frame: null };
     views.set(container, view);
+    if (typeof globalThis.ResizeObserver === 'function') {
+      view.observer = new ResizeObserver(() => {
+        if (views.get(container) !== view || canvas.parentNode !== container) {
+          disposeView(view);
+          return;
+        }
+        if (!container.clientWidth || !view.latest) return;
+        const dims = viewportDimensions(terrain.width, terrain.height, container.clientWidth);
+        if (canvas.width !== dims.width || canvas.height !== dims.height) {
+          renderWorldScene(view.latest);
+        }
+      });
+      view.observer.observe(container);
+    }
   }
+  view.latest = { container, map, player, layoutKey };
   const { canvas, ctx, terrain } = view;
   canvas.setAttribute('aria-label', map.displayName + ', player at ' + player.position.x + ', ' + player.position.y + ', facing ' + (player.facing ?? 'down'));
   if (view.frame != null) globalThis.cancelAnimationFrame?.(view.frame);
   const from = {...view.position}, to = {...player.position};
+  const previousTarget = view.target;
   view.target = to;
-  const width = Math.min(terrain.width, Math.max(200, Math.min(720, container.clientWidth || 320)));
-  const height = Math.min(terrain.height, Math.round(width * 0.72));
-  canvas.width = width; canvas.height = height;
+  const { width, height } = viewportDimensions(terrain.width, terrain.height, container.clientWidth);
+  if (canvas.width !== width) canvas.width = width;
+  if (canvas.height !== height) canvas.height = height;
   const reduced = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  const animate = !reduced && Math.abs(from.x-to.x)+Math.abs(from.y-to.y) <= 1 && (from.x!==to.x || from.y!==to.y) && typeof globalThis.requestAnimationFrame === 'function';
+  const animate = !reduced && Math.abs(previousTarget.x-to.x)+Math.abs(previousTarget.y-to.y) <= 1 && Math.abs(from.x-to.x)+Math.abs(from.y-to.y) <= 2 && (from.x!==to.x || from.y!==to.y) && typeof globalThis.requestAnimationFrame === 'function';
   let started;
   function draw(now) {
     if (views.get(container) !== view || canvas.parentNode !== container) return;
