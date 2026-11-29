@@ -29,6 +29,7 @@ const entryFiles = [
   'src/ui/inventory-ui.js',
   'src/ui/lineage-lab-ui.js',
   'src/ui/map-ui.js',
+  'src/ui/world-scene.js',
   'src/ui/phenolog-ui.js',
   'src/ui/quest-ui.js',
   'src/ui/vault-garden-ui.js',
