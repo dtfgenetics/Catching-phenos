@@ -310,3 +310,14 @@ pre {
 }
 
 .map-tile.transition-tile:not(.player-tile) { outline:1px solid #e0b84f; outline-offset:-2px; color:#f6f0d8; }
+
+/* Original procedural battle arena, independent of gameplay resolution. */
+.battle-arena { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:end;gap:8px;min-width:0;isolation:isolate;border:1px solid #708758;border-radius:18px;padding:12px;background:radial-gradient(ellipse at 25% 75%,#73945755 0 18%,transparent 19%),radial-gradient(ellipse at 75% 75%,#c1a26944 0 18%,transparent 19%),linear-gradient(180deg,#1e3c39,#52704a 65%,#273d2b); }
+.arena-combatant { position:relative;display:grid;justify-items:center;min-width:0; }
+.arena-sprite { display:block;width:100%;max-width:180px;height:auto; }
+.arena-name { font-size:.82rem;text-align:center;overflow-wrap:anywhere;color:#fff4d3; }
+.arena-damage { position:absolute;top:8%;right:8%;padding:4px 9px;border-radius:8px;background:#401e20;color:#ffe1c8;font-weight:900;animation:arena-damage-rise .45s ease-out both; }
+.arena-combatant[data-hit="true"] .arena-sprite { animation:arena-hit .32s ease-out; }
+@keyframes arena-hit { 0%,100%{transform:translateX(0)} 25%{transform:translateX(-5px);filter:brightness(1.5)} 70%{transform:translateX(5px)} }
+@keyframes arena-damage-rise { from{transform:translateY(8px);opacity:.65} to{transform:translateY(0);opacity:1} }
+@media(prefers-reduced-motion:reduce) { .arena-damage,.arena-combatant[data-hit="true"] .arena-sprite { animation:none; } }
