@@ -44,6 +44,7 @@ for (const required of [
   '_runtime/src/engine/lineage-restoration.js',
   '_runtime/src/engine/save.js',
   '_runtime/src/ui/combat-ui.js',
+  '_runtime/src/ui/world-scene.js',
   '_runtime/src/ui/first-session-ui.js',
   '_runtime/src/ui/lineage-lab-ui.js',
   '_runtime/src/ui/lineage-restoration-ui.js',

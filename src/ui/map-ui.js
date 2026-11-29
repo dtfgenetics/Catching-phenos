@@ -1,3 +1,5 @@
+import { renderWorldScene } from './world-scene.js';
+
 function findNpcAt(map, x, y) {
   return (map.npcs ?? []).find((npc) => npc.x === x && npc.y === y) ?? null;
 }
@@ -62,6 +64,7 @@ export function renderMapGrid({ container, map, player }) {
   if (!container || !map) return;
 
   const key = mapLayoutKey(map);
+  if (renderWorldScene({ container, map, player, layoutKey: key })) return;
   let view = mapViews.get(container);
   if (!view || view.key !== key || view.grid.parentNode !== container) {
     const grid = document.createElement('div');
