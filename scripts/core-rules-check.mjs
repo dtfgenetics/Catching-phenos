@@ -1,3 +1,4 @@
+import { vigorPercent } from '../src/ui/combat-ui.js';
 import { createCombatant, resolveAbility } from '../src/engine/battle.js';
 import { chooseEnemyAction } from '../src/engine/combat-ai.js';
 import { applyDialogueEffects, createDialogueSession, getCurrentDialogueLine, selectDialogueChoice } from '../src/engine/dialogue-runner.js';
@@ -172,3 +173,9 @@ const chosenAction = chooseEnemyAction({
 assert(chosenAction.id === 'root_bump', 'Enemy AI should choose stronger basic action when no special condition applies.');
 
 console.log('Core gameplay rule check complete.');
+
+assert(vigorPercent({vigor: 5, maxVigor: 20}) === 25, 'Battle HUD shows actual vigor ratio.');
+assert(vigorPercent({vigor: -5, maxVigor: 20}) === 0, 'Battle HUD clamps depleted vigor.');
+assert(vigorPercent({vigor: 30, maxVigor: 20}) === 100, 'Battle HUD clamps overfilled vigor.');
+assert(vigorPercent({vigor: 5, maxVigor: 0}) === 0, 'Battle HUD handles invalid maximum.');
+assert(vigorPercent({vigor: NaN, maxVigor: 20}) === 0, 'Battle HUD handles invalid vigor.');
