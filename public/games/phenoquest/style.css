@@ -308,3 +308,5 @@ pre {
   .battle-panel .battle-fighter { padding:8px; }
   .battle-panel .battle-actions { grid-template-columns:1fr; }
 }
+
+.map-tile.transition-tile:not(.player-tile) { outline:1px solid #e0b84f; outline-offset:-2px; color:#f6f0d8; }
