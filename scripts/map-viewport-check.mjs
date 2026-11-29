@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { getCenteredScrollLeft, shouldRecenterPlayer } from '../src/ui/map-ui.js';
+import { getCenteredScrollLeft, shouldRecenterPlayer, mapLayoutKey } from '../src/ui/map-ui.js';
 
 assert.equal(
   getCenteredScrollLeft({ itemCenter: 40, viewportWidth: 320, contentWidth: 520 }),
@@ -50,3 +50,9 @@ const maps = mapFiles.map((file) => JSON.parse(fs.readFileSync(file, 'utf8')));
 assert.ok(maps.some((map) => map.width >= 20), 'viewport regression must cover at least one map wider than a phone view');
 
 console.log('PhenoQuest map viewport check passed: wide maps recenter only when the player approaches a horizontal edge.');
+
+const map = maps[0];
+assert.equal(mapLayoutKey(map), mapLayoutKey(structuredClone(map)), 'Equivalent map data must retain the same view.');
+assert.notEqual(mapLayoutKey(map), mapLayoutKey({...map, blocked: [...(map.blocked ?? []), {x:2,y:2}]}), 'Changed collision layout must invalidate the view.');
+assert.notEqual(mapLayoutKey(map), mapLayoutKey({...map, id:'other'}), 'Entering another region must rebuild the view.');
+assert.ok(source.includes('new WeakMap()'), 'Map views must be scoped to their containers.');
