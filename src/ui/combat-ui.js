@@ -93,7 +93,7 @@ function fighter(combatant, side) {
   return card;
 }
 
-export function renderCombatPanel({ container, player, opponent, log = '', actions = [], onAction }) {
+export function renderCombatPanel({ container, player, opponent, log = '', actions = [], onAction, resolving = false }) {
   if (!container) return;
   const focusedAction = container.contains(document.activeElement) ? document.activeElement?.dataset?.actionId : null;
   container.replaceChildren();
@@ -107,16 +107,17 @@ export function renderCombatPanel({ container, player, opponent, log = '', actio
   panel.append(battleArena(player,opponent,previous),stage);
   const feed = element('pre', 'combat-log battle-feed', log || 'Choose an ability to begin.');
   feed.setAttribute('role', 'status');
-  panel.append(feed, element('h4', 'battle-command-title', 'Choose your ability'));
+  panel.append(feed, element('h4', 'battle-command-title', resolving ? 'Resolving round…' : 'Choose your ability'));
   const controls = element('div', 'action-row battle-actions');
   let locked = false;
   for (const action of actions) {
     const button = element('button', 'battle-action', action.displayName);
     button.type = 'button';
+    button.disabled = resolving;
     button.dataset.actionId = action.id;
     if (action.category) button.append(element('small', 'battle-action-detail', action.category + (Number.isFinite(action.power) ? ' · Power ' + action.power : '')));
     button.addEventListener('click', () => {
-      if (locked || typeof onAction !== 'function') return;
+      if (resolving || locked || !button.isConnected || typeof onAction !== 'function') return;
       locked = true;
       try { onAction(action.id); } finally { locked = false; }
     });

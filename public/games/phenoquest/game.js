@@ -278,13 +278,14 @@ function renderPlayerPanels(saveData = loadSave()) {
   renderLineageLab(saveData);
 }
 
-function renderActiveCombat(log = '') {
+function renderActiveCombat(log = '', resolving = false) {
   if (!activeCombat) return;
   renderCombatPanel({
     container: combatPanel,
     player: activeCombat.player,
     opponent: activeCombat.opponent,
     actions: activeCombat.actions,
+    resolving,
     log,
     onAction: handleCombatAction
   });
@@ -501,7 +502,7 @@ function handleDialogueClose() {
 }
 
 function handleEncounterRoll() {
-  if (!activeData) return;
+  if (!activeData || activeCombat) return;
 
   const saveData = loadSave();
   const state = {
@@ -562,16 +563,26 @@ function awardVictory(activeCombatState) {
   return { reward, nextSave };
 }
 
-function handleCombatAction(actionId) {
-  if (!activeCombat || !activeData) return;
+function battlePresentationDelay() {
+  const reduced = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  return reduced ? Promise.resolve() : new Promise(resolve => setTimeout(resolve, 380));
+}
 
-  const action = getAbility(activeData, actionId);
+async function handleCombatAction(actionId) {
+  if (!activeCombat || !activeData || activeCombat.resolving) return;
+
+  const action = activeCombat.actions.find(candidate => candidate.id === actionId);
   if (!action) return;
+  const encounter = activeCombat;
+  encounter.resolving = true;
 
   const playerTurn = resolveAbility({ attacker: activeCombat.player, defender: activeCombat.opponent, ability: action });
 
   activeCombat.player = playerTurn.attacker;
   activeCombat.opponent = playerTurn.defender;
+  renderActiveCombat(playerTurn.log, true);
+  await battlePresentationDelay();
+  if (activeCombat !== encounter) return;
 
   if (isDefeated(activeCombat.opponent)) {
     const defeatedState = activeCombat;
@@ -591,6 +602,7 @@ function handleCombatAction(actionId) {
   });
 
   if (!opponentAction) {
+    encounter.resolving = false;
     tickCombatRoundStatuses();
     renderActiveCombat(playerTurn.log);
     return;
@@ -600,6 +612,9 @@ function handleCombatAction(actionId) {
 
   activeCombat.opponent = opponentTurn.attacker;
   activeCombat.player = opponentTurn.defender;
+  renderActiveCombat(opponentTurn.log, true);
+  await battlePresentationDelay();
+  if (activeCombat !== encounter) return;
 
   if (isDefeated(activeCombat.player)) {
     renderCombatResult({ container: combatPanel, message: `${activeCombat.player.displayName} cannot continue. Reset or try another encounter.` });
@@ -607,6 +622,7 @@ function handleCombatAction(actionId) {
     return;
   }
 
+  encounter.resolving = false;
   tickCombatRoundStatuses();
   renderActiveCombat(`${playerTurn.log}\n${opponentTurn.log}\nStatus durations ticked down.`);
 }
