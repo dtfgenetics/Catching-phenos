@@ -275,3 +275,36 @@ pre {
   .map-grid { padding-inline: 6px; }
   .movement-controls button { min-width: 62px; padding-inline: 16px; }
 }
+
+
+/* Studio battle HUD: state-driven, responsive, no external asset dependency. */
+.battle-panel { display:grid; gap:14px; min-width:0; margin-block:18px; }
+.battle-heading,.battle-command-title { margin:0; color:var(--gold); }
+.battle-panel .battle-stage {
+  display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
+  align-items:center; gap:10px; padding:clamp(10px,3vw,22px); border:1px solid #61754d;
+  border-radius:20px; background:radial-gradient(ellipse at 50% 110%,#435e35,transparent 75%),linear-gradient(145deg,#142b27,#101b17);
+}
+.battle-panel .battle-fighter {
+  display:grid; gap:8px; min-width:0; padding:clamp(8px,2vw,16px); border-radius:14px;
+  background:#101b17; border:1px solid #729a5d; box-shadow:0 8px 24px #0005;
+}
+.battle-panel .battle-opponent { border-color:#c79a64; }
+.battle-side { color:#c8d7ad; text-transform:uppercase; letter-spacing:.09em; font-size:.67rem; }
+.battle-name { font-size:clamp(.95rem,2.5vw,1.25rem); overflow-wrap:anywhere; }
+.battle-class,.battle-stat { font-size:.8rem; color:#e3e8d4; overflow-wrap:anywhere; }
+.battle-versus { color:var(--gold); font-weight:900; font-size:.75rem; }
+.battle-meter { height:12px; border-radius:8px; background:#364039; overflow:hidden; border:1px solid #657568; }
+.battle-meter-fill { height:100%; background:linear-gradient(90deg,#4d9d64,#a8df77); }
+.battle-meter-fill[data-critical="true"] { background:linear-gradient(90deg,#b44142,#f0a260); }
+.battle-statuses { display:flex; flex-wrap:wrap; gap:4px; }
+.battle-status { border:1px solid #57684e; border-radius:6px; padding:3px 6px; font-size:.7rem; overflow-wrap:anywhere; }
+.battle-panel .battle-feed { margin:0; min-height:64px; max-height:180px; font:inherit; font-size:.85rem; }
+.battle-panel .battle-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.battle-panel .battle-action { display:grid; gap:4px; min-height:56px; border-radius:12px; padding:10px; text-align:left; overflow-wrap:anywhere; }
+.battle-action-detail { font-weight:600; font-size:.72rem; }
+@media(max-width:420px) {
+  .battle-panel .battle-stage { gap:5px; padding:7px; }
+  .battle-panel .battle-fighter { padding:8px; }
+  .battle-panel .battle-actions { grid-template-columns:1fr; }
+}
