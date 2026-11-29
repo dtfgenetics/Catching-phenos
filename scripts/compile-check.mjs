@@ -22,6 +22,7 @@ const entryFiles = [
   'src/engine/status-effects.js',
   'src/engine/storage.js',
   'src/engine/weather.js',
+  'src/ui/combat-ui.js',
   'src/ui/breeding-ui.js',
   'src/ui/dialogue-box-ui.js',
   'src/ui/interaction-ui.js',
