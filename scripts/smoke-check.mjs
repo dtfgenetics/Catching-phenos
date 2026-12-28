@@ -79,6 +79,7 @@ const requiredModules = [
   'src/ui/dialogue-box-ui.js',
   'src/ui/encounter-ui.js',
   'src/ui/interaction-ui.js',
+  'src/ui/keyboard-controls.js',
   'src/ui/inventory-ui.js',
   'src/ui/lineage-lab-ui.js',
   'src/ui/map-ui.js',
@@ -131,6 +132,7 @@ assert(introSession.active, 'calyx_intro dialogue should start.');
 assert(getCurrentDialogueLine(introSession)?.includes('Vault'), 'Dialogue runner should return current line.');
 
 const seedlingTown = await readJson('data/maps/seedling_town.json');
+assert(defaultSave.player.position.x === seedlingTown.startPosition.x && defaultSave.player.position.y === seedlingTown.startPosition.y, 'New saves should use the canonical Seedling Town spawn.');
 const interaction = resolveInteraction({
   map: seedlingTown,
   saveData: { ...defaultSave, player: { ...defaultSave.player, position: { x: 7, y: 4 }, facing: 'down' } },
