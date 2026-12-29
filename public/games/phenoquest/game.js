@@ -1,6 +1,7 @@
 import { fetchJson } from '../../../src/data/fetch-json.js';
 import { summarizeMvpData, showPanel } from '../../../src/ui/render-summary.js';
 import { renderChosenStarter, renderStarterSelection } from '../../../src/ui/starter-selection-ui.js';
+import { shouldDeferActivationToNativeControl } from '../../../src/ui/keyboard-controls.js';
 import { renderMapGrid, renderMapLabel } from '../../../src/ui/map-ui.js';
 import { renderMovementControls } from '../../../src/ui/movement-ui.js';
 import { bindInteractionButton, renderInteractionControls, renderInteractionResult, renderNearbyInteractionHint } from '../../../src/ui/interaction-ui.js';
@@ -652,6 +653,7 @@ function bindKeyboardMovement() {
     }
 
     if (event.key === 'Enter' || event.key === ' ') {
+      if (shouldDeferActivationToNativeControl(event.target)) return;
       event.preventDefault();
       if (activeDialogueSession?.active) handleDialogueNext();
       else handleInteract();

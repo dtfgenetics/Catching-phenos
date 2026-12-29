@@ -10,7 +10,7 @@ export function createDefaultSave() {
       rank: 'seedling_runner',
       credits: 0,
       currentMap: GAME_CONFIG.mvp.startMap,
-      position: { x: 5, y: 5 },
+      position: { x: 5, y: 8 },
       starterChoice: null
     },
     team: [],
